@@ -85,7 +85,7 @@ The full seven-day screening takes roughly 3–4 minutes on 16 workers; burn ver
 
 You got a working collision-avoidance control room: 28,040 objects screened, 57,269 conjunctions, and 41/41 fleet burn plans re-screened with zero new conjunctions, plus a browser-verified 3D UI. One foreground server command then blocked for 3h37m until you interrupted it, and the requested tests were not written before handover.
 
-- **Harness:** Jouzu 0.2.8-dev.20261217-165029+g12c47f72.dirty · Pi 1.10.0 · core profile (versions at review time)
+- **Harness:** [Jouzu](https://github.com/shisa-ai/jouzu) 0.2.8-dev.20261217-165029+g12c47f72.dirty · Pi 1.10.0 · core profile (versions at review time)
 - **Model:** DeepSeek V4.1 Flash 1214
 - **Effort:** xhigh
 - **Workspace:** satellite-tracker
