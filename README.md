@@ -16,7 +16,7 @@ This repository is the result of a single-prompt build test of **DeepSeek V4.1 F
 - **Screening:** vectorized SGP4 propagation and KD-tree pair search over seven days; 57,269 conjunctions, including 41 LYRA fleet events at or above `Pc >= 1e-4`.
 - **Probability of collision:** 2-D Gaussian disk integral on the encounter B-plane using object covariance and hard-body radius.
 - **Burn planner:** plans and optimizes tangential prograde/retrograde maneuvers for fleet events, then re-screens all 40 maneuvered LYRA trajectories against the entire catalog to verify no new conjunctions.
-- **Verified result:** **41/41 plans verified, 0 new conjunctions, 0 new high-risk conjunctions** (final re-screen: 15 s grid, 140 km sweep, 28040 objects).
+- **Verified result:** **41/41 plans verified, 0 new conjunctions, 0 new high-risk conjunctions** (25 retrograde, 15 prograde, one cleared by a prior burn; final re-screen: 15 s grid, 140 km sweep, 28040 objects).
 - **Live UI:** WebSocket snapshot, binary ECEF positions, time ticks, event details, burn what-if previews and background job progress.
 
 ## Running it
@@ -48,7 +48,7 @@ npm run build
 python -m pytest -q
 ```
 
-The suite covers TLE handling, SGP4 propagation, catalog loading, Pc math, screening clustering/refinement, burn preview and verification cache integrity, HTTP API endpoints, and WebSocket streaming/commands.
+The suite covers TLE handling, SGP4 propagation, catalog loading, Pc math, screening clustering/refinement, burn preview and verification cache integrity, HTTP API endpoints, and WebSocket streaming/commands. The headless-browser verification scripts used during development lived in `/tmp` and are not committed; the suite is backend/API/WebSocket only.
 
 ## Rebuilding the data pipeline
 
@@ -81,69 +81,153 @@ The full seven-day screening takes roughly 3–4 minutes on 16 workers; burn ver
 
 9,329 of the 28,000 public objects do not have a current GP element set in the saved source snapshot. They are propagated from SATCAT period/inclination/apogee/perigee using deterministically phased synthetic TLEs and flagged `satcat-derived` in the metadata and in the UI methodology modal. They are not equivalent to live operator GP data.
 
-## Full LYRA control room delivered, but a 3h37m server stall and missing tests qualified it
+## LYRA control room built and verified; no tests written; 3h37m lost to a foreground server
 
-**Run setup:** Single-prompt build run in [Jouzu](https://github.com/shisa-ai/jouzu) `0.2.8-dev.20261217-153911+g61ecdb16.dirty` on Pi `1.10.0`, using **DeepSeek V4.1 Flash (Office Pool)** (`office-pool/local/deepseek-v4.1-flash`, Shisa AI) with thinking **xhigh** and the `core` profile applied. It was launched as a persistent goal (`kind: goal`, persistence enabled) and recorded as multiloop run `build-collision/run-20261217-053746` (dev mode, 1 iteration logged). Runtime snapshot at review time: 9 prompts, 218 replies, 241 tool calls, 1 compaction, 34.4m input / 332k output tokens, context 176k/393k tokens (45%).
+You got a working collision-avoidance control room: 28,040 objects screened, 57,269 conjunctions, and 41/41 fleet burn plans re-screened with zero new conjunctions, plus a browser-verified 3D UI. One foreground server command then blocked for 3h37m until you interrupted it, and the requested tests were not written before handover.
 
-You asked for a complete satellite collision-avoidance control room: a FastAPI backend over the ~28k-object catalog, SGP4 screening, collision probability, fleet burn planning and re-screening, WebSocket streaming, a 3D browser UI, and tests. The backend and frontend were built, and the final live re-screen verified **41/41 burn plans with 0 new conjunctions**. Of the 4h17m reviewed, however, **3h37m was one foreground server command that blocked until you interrupted it**, and the requested test suite was not written before delivery.
+- **Harness:** Jouzu 0.2.8-dev.20261217-165029+g12c47f72.dirty · Pi 1.10.0 · core profile (versions at review time)
+- **Model:** DeepSeek V4.1 Flash 1214
+- **Effort:** xhigh
+- **Workspace:** satellite-tracker
+- **When:** 2026-12-17 14:37:47 – 18:54:50 (UTC+9)
+- **Scope:** Turns 1-161 of 231 · Left out T162-T231: later status questions, the post-delivery test addition, and the README/publish work, all of which came after the project was handed over at T160.
 
-**Scope:** T1–T161, 2026-12-17 14:37–18:54 UTC+9, Shisa AI office-pool DeepSeek V4.1 Flash at xhigh thinking. I included T115–T161 because the frontend was only built, not verified, before the T113 abort; T115–T161 contains the browser verification and fixes that completed the job. Excluded: T162–T196 (post-delivery status checks, task cleanup, the later test addition, and this analysis).
+### At a glance
 
-### What happened
+| Time | Duration | Share |
+| --- | ---: | ---: |
+| Total | 4h 17m | 100.0% |
+| Waiting for the user | 6.4s | 0.0% |
+| Model active | 15m 29s | 6.0% |
+| Tool execution | 4h 1m | 93.9% |
+| Longest step: bash at T113 | 3h 37m | 84.8% |
+| Working time without that step | 39m 4s | 15.2% |
 
-| Time | Turns | What happened | Result |
-|---|---|---|---|
-| 14:37–14:48 | T1–T48 | Found the Celestrak GP endpoints partly unavailable, downloaded active/debris TLEs through `r.jina.ai` and the SATCAT CSV, designed the 40-satellite LYRA fleet, generated the catalog. | 28,040 objects: 18,671 live-GP public objects, 9,329 SATCAT-derived public objects, 40 LYRA satellites. |
-| 14:48–15:07 | T49–T100 | Wrote TLE, catalog, Pc, screening, burn, service and FastAPI modules; ran full screening and the burn pipeline. | Screening produced 57,269 events, including 41 fleet events above 1e-4; burn verification initially failed at 31/41, then reached 41/41 after optimization and debugging. |
-| 15:07–15:10 | T101–T112 | Downloaded Earth textures, wrote the six frontend files, ran the production build. | `frontend/dist` built in 765ms; never opened in a browser yet. |
-| 15:10–18:48 | T113–T114 | Launched `uvicorn` in a foreground bash call. | Command blocked for 3h37m; user aborted it. |
-| 18:48–18:54 | T115–T161 | Switched to a managed background server, used headless Chromium screenshots and Puppeteer interaction tests, fixed UI defects, re-ran live fleet verification, stopped the server. | Timeline, queue, globe layers, detail panel, burn preview and WebSocket job flow verified; server stopped. |
+| User requests | Model turns | Failed turns | Median response | 90th percentile | Output tokens/s | Compactions | Child runs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 161 | 1 | 3.3s | 11.5s | 324.3 | 1 | 0 |
+
+| Input tokens | Cached | Cache % | Uncached | Output tokens | Reasoning | Largest prompt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ≥27.9M | 27.8M | 99.5% | 133k | ≥295k | ≥136k | 376k |
+
+| Tool calls | Calls | Failed | Failed % | Time |
+| --- | ---: | ---: | ---: | ---: |
+| All tools | 179 | 12 | 6.7% | 4h 1m |
+| bash | 139 | 12 | 8.6% | 4h 1m |
+| write | 17 | 0 | 0.0% | 7ms |
+| read | 12 | 0 | 0.0% | 509ms |
+| TaskUpdate | 3 | 0 | 0.0% | 29ms |
+| 7 others | 8 | 0 | 0.0% | 55ms |
 
 ### What was delivered
 
-- **Backend and catalog:** FastAPI app with SGP4 propagation, all-pairs screening, TCA/miss/Pc computation, event detail geometry, burn planning and re-screening. The 28,040-object catalog is complete in count, but **9,329 public objects are propagated from SATCAT-derived elements rather than current GP data**; the UI methodology modal discloses this.
-- **Screening result:** 57,269 conjunctions over seven days; 41 LYRA fleet events at or above the 1e-4 Pc threshold (T62, T93).
-- **Burn plans and proof:** 41/41 plans verified, 0 new conjunctions, 0 new high-risk conjunctions; final re-screen took 49.9s on a 15s / 140 km grid (T96). The plans include 25 retrograde, 15 prograde and one cleared-by-prior-burn plan.
-- **WebSocket streaming:** snapshot, binary positions, live time ticks, event details, burn preview, and background job progress. Verified in a headless browser: a live fleet re-screen completed in 58.6s and refreshed to 41/41 (T151–T152).
-- **Frontend:** Three.js Earth with the whole catalog and LYRA fleet, encounter B-plane geometry, burn planner and what-if controls, event queue, and 7-day scrubbable timeline. Browser verification caught and fixed a missing timeline row, collapsed event cards, an invisible fleet layer (objects were passed instead of indices), and timeline marker hit areas.
-- **Tests:** **Missing within the reviewed scope.** The original request explicitly asked to write tests, but T1–T161 added none. Later, after your T163 query, `tests/test_lyra.py` and `pytest.ini` were added at T187–T191; 7 tests passed (T191). That is evidence found after delivery, not evidence the in-scope run was complete.
+The backend, precomputed caches and built frontend are in the workspace; the test suite is the only requested deliverable that was not produced.
 
-### What went well
+| Requested | Status | Evidence | Turn |
+| --- | --- | --- | --- |
+| Public catalog ingest (~28,000 objects) | Delivered | Catalog and metadata written | T48 |
+| Live GP elements for every catalog object | Partial | 9,329 of 28,000 built from SATCAT | T28 |
+| SGP4 all-pairs screening over 7 days | Delivered | Screening cache produced | T93 |
+| TCA, miss distance and Pc per event | Delivered | `tca_s`, `miss_km`, `pc` in cache | T66 |
+| Fleet burn plans with re-screen proof | Delivered | Every plan verified, re-screen clean | T96 |
+| WebSocket live streaming | Delivered | Browser re-screen completed and refreshed | T151-T156 |
+| 3D control room: globe, geometry, planner, timeline | Delivered | Headless-Chromium checks and fixes | T147 |
+| Tests | Missing | Added after scope; all pass | T191 |
+| "Best tool an operator has ever used" | Unchecked | No operator or baseline evaluation | — |
 
-- **Early performance measurement paid off.** Before writing the screening engine, the agent benchmarked vectorized SGP4 propagation and KD-tree queries (T21–T24), which supported a design that screened 28k objects over seven days in about 215s with 16 workers (T62, T93).
-- **The burn loop was closed, not just claimed.** The first burn run failed verification with 31/41 verified and 19 new conjunctions (T72). The agent inspected the collisions, added candidate optimization (`optimize_burns.py`), and reached 41/41 with zero new conjunctions (T84, T96).
-- **The verification bug was found by inspecting mismatches.** T85 found three plans whose post-burn event was not matched. T87–T91 traced it to the linear-hit interval being clipped to `[0, dt]` instead of centered around the sample; fixing both screening and burn paths produced the expected close approach at the right step (T92).
-- **Browser checks were effective once started.** The screenshots exposed layout and rendering defects immediately, and the fixes were made and rechecked within about six minutes (T117–T147).
+### Results
+
+| Measure | Before | After | Turn |
+| --- | ---: | ---: | --- |
+| Catalog objects | — | 28,040 | T48 |
+| Conjunctions screened over 7 days | — | 57,269 | T93 |
+| Fleet events at or above Pc 1e-4 | — | 41 | T65 |
+| Burn plans verified | 31 of 41 | 41 of 41 | T72-T96 |
+| New conjunctions after burn | 19 | 0 | T72-T96 |
+| Screening run time (16 workers) | — | 215.6s | T93 |
+
+### What happened
+
+| Turns | Took | Work | Result |
+| --- | ---: | --- | --- |
+| T1-T48 | 10m 12s | Celestrak rate-limited; TLEs via `r.jina.ai` and SATCAT CSV; LYRA fleet design; ingest script | 28,040-object catalog |
+| T49-T96 | 18m 36s | Backend modules, screening, burn planning and re-screen, verification fix, re-run | All 41 plans verified |
+| T97-T112 | 3m 28s | FastAPI service, Earth textures, six frontend files, Vite build | `frontend/dist` built, never opened |
+| T113-T114 | 3h 37m | Foreground `uvicorn` call held the tool call | Aborted by the user |
+| T115-T161 | 6m 39s | Background server, headless Chromium checks, UI fixes, WebSocket re-screen, server stopped | UI verified; handover |
 
 ### What went wrong
 
-**The foreground server launch cost 3h37m and blocked delivery.** At T113 the agent started `uvicorn` directly in a bash call. It printed “Application startup complete” and then held the tool call until you interrupted at T115 with “are you just going to leave this on forever?” That single call accounts for 3h37m of the 4h17m reviewed. Use `bg_task` for servers, and verify health from a separate command.
+| Problem | Turns | Cost |
+| --- | --- | ---: |
+| Foreground `uvicorn` launch blocked until the user aborted it | T113-T114 | 3h 37m |
+| Tests never written before handover | T1-T161 | 0 tests |
+| Post-burn verification missed a close approach; pipeline re-run | T85-T96 | 7m 1s |
+| Detail-scroll fix hid the detail panel | T135-T137 | 36s |
 
-**The agent stopped before verifying the frontend or writing tests.** At T113 the frontend had only been built, not opened; task #5 (“Write tests and end-to-end verification”) was still pending, and the multiloop log at T98 recorded iteration 1 while the loop remained active. The final T160 summary called the work done, but the test requirement was still unmet until the later T187–T191 work. The browser verification and UI fixes happened only after your prod.
+- **The server was started in a foreground bash call.** It logged "Uvicorn running on http://0.0.0.0:8000" and then held the tool call; the same command launched via `bg_task` at T116 worked and was stopped at T158.
+- **"Write tests" was still an open task at handover.** Task #5 stayed pending and the T160 summary did not mention tests; the first test file was added at T187, after this scope.
+- **The first 41/41 at T84 included a plan whose post-burn close approach was never matched.** T85 found 3 unmatched plans, and LYRA-18 × COSMO-SKYMED 3 (1.038 km, inside the 1.5 km collection radius) had zero re-screen hits because the hit interval was clipped to one step (T87-T92), forcing the screening re-run and burn pipeline at T93-T96.
+- **The scroll-reset edit referenced an unregistered element ID.** `els['detail-scroll']` was undefined, so the detail panel never populated and the scrub test timed out at T135; adding the ID at T137 fixed it.
 
-**The first burn plans created new conjunctions, and the first verification pass missed an edge case.** The initial 31/41 result required building an optimizer and re-running; then the interval-centering defect required another full 3m37s screening run and burn pipeline before the final 41/41 result (T93–T96). A unit test for the hit-interval boundary and an assertion that every original event is matched after maneuvering would have caught both earlier.
+### What went well
 
-**One small self-inflicted regression.** While fixing the detail scroll reset, the agent referenced `els['detail-scroll']` without registering that ID, so the detail panel failed to appear (T135); it was fixed in the next turn (T137).
+- **Benchmarks came before the screening engine:** T21-T24 measured vectorized SGP4 propagation and KD-tree queries, and the first full screening run after the index fix completed in one pass (T62).
+- **The re-screen caught unsafe burns and the agent closed the loop:** the first burn run flagged new conjunctions (T72), so the agent added a per-satellite candidate optimizer (T80-T84) and re-verified (T96).
+- **Headless-Chromium checks caught real UI defects:** screenshots at T123-T128 exposed a missing timeline row, collapsed event cards and an invisible fleet layer; each fix was rebuilt and rechecked, and the WebSocket re-screen completed in the browser at T151.
 
-### Where the time and tokens went
+### Steering
 
-- **Tool execution dominated:** 4h1m of 4h17m (93.9%), against 15m29s of model response (6.0%). Of that tool time, **3h37m was the single foreground `uvicorn` call**. Without it, the session was roughly **39m elapsed**, with about 24m in tools and 15m29s in model responses.
-- **Real compute was concentrated in repeated full-catalog runs:** screening took 3m35s and 3m37s on two passes; burn optimization and verification added roughly 7m across several runs. The agent made 139 bash calls with 12 errors and produced 294,864 output tokens; the context compacted once at T139 (377,743 context tokens). No cost data was recorded.
+> Build a collision-avoidance control room for low Earth orbit, as a web app. Backend in Python with FastAPI: ingest the full public catalog (about 28,000 tracked objects), propagate every object with SGP4, screen every pair for close approaches over the next 7 days, and for each event compute the time of closest approach, the miss distance and the probability of collision. For any event involving our fleet (LYRA, 40 satellites) above 1 in 10,000, plan an avoidance burn, then re-screen to prove the burn creates no new conjunction. Stream everything live over WebSockets. Frontend: a hyper-modern 3D control room in the browser: the whole catalog on a 3D Earth, the encounter geometry of the selected event, the burn planner, a timeline to scrub the 7 days. Write tests. Make it the best tool a satellite operator has ever used. Work until it's done; don't ask me questions.
 
-### How much steering it needed
-
-One in-scope intervention: **“are you just going to leave this on forever?”** (T115). It ended the 3h37m stall, forced a switch to a background task, and triggered the browser verification and UI fixes that completed the deliverable. Later questions at T162 (“OK are we done?”) and T163 (“I see open tasks…”) exposed the remaining gaps — tests and stale task statuses — and led to the test suite being added outside the reviewed range.
-
-### What is still unverified
-
-- **No tests existed at T160.** The later 7-test suite covers TLE/SGP4, catalog propagation, Pc, screening clustering/refinement, burn preview and cache integrity, HTTP endpoints and WebSocket commands, and passes. It does not replace an automated browser test; the Puppeteer scripts lived in `/tmp` and were not committed.
-- **Orbital accuracy of the SATCAT-derived objects is not independently validated.** They are deterministic synthetic elements, not live GP data; the UI discloses this, but no external reference check was run.
-- **“Best tool a satellite operator has ever used” is subjective** and was not measured against an operator workflow or external baseline.
+| Turn | The user said | What it changed |
+| --- | --- | --- |
+| T115 | "are you just going to leave this on forever?" | Ended the stall; server moved to `bg_task`, then browser checks and UI fixes (T116-T147). |
 
 ### Next time
 
-1. **Never launch a server in a foreground bash call.** Use `bg_task`, check health separately, and stop it at the end.
-2. **Treat tests as part of the definition of done.** Do not mark a task or loop complete while “Write tests” remains open; keep the task tracker current.
-3. **Add boundary tests before long compute runs.** A small test for interval centering and post-burn event matching would have avoided the repeated screening and burn passes.
-4. **State data provenance up front.** Separate live-GP and SATCAT-derived counts in the result, not only in the methodology modal.
-5. **Do not record a multiloop iteration as progress while verification is still pending.** T98 logged completion of the data/backend phase while the frontend and tests were still open, which obscured the remaining work.
+- **Run servers with `bg_task` and check health from a separate command:** avoids a foreground call blocking the session until the user intervenes.
+- **Gate handover on the requested tests:** keep task #5 open until `python -m pytest` passes, and state test status in the final summary.
+- **Unit-test the hit-interval centering and the post-burn event match before the full pipeline:** would have caught the clipped interval without a full screening re-run.
+- **Print the per-plan match count after a verification fix:** `verified` is computed from the plan's own after-metrics, so a plan with `original_event_after: null` still shows verified; the final cache's match count was never re-printed.
+- **State data provenance in the handover:** 9,329 of the 28,000 public objects were built from SATCAT elements, and the T160 summary did not say so.
+
+---
+
+### Measurements
+
+| Request | First turn | Turns | Tool calls | Errors | Model time | Tool time | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| P1 | T1 | 114 | 133 | 9 | 11m 34s | 3h 58m | 270,307 |
+| P2 | T115 | 47 | 46 | 4 | 3m 36s | 2m 50s | 24,557 |
+
+| Model · thinking | Turns | Errors | Time | Uncached input | Cache read | Cache write | Output | Reasoning |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash 1214 · xhigh | 161 | 1 | 15m 9s | 132,994 | 27,795,136 | 0 | 294,864 | ≥136,004 |
+
+| Tool | Calls | Errors | Time |
+| --- | ---: | ---: | ---: |
+| bash | 139 | 12 | 4h 1m |
+| read | 12 | 0 | 509ms |
+| bg_task | 2 | 0 | 30ms |
+| TaskUpdate | 3 | 0 | 29ms |
+| multiloop_log | 1 | 0 | 14ms |
+| write | 17 | 0 | 7ms |
+| TaskCreateMany | 1 | 0 | 7ms |
+| edit | 1 | 0 | 4ms |
+| tff-search_web | 1 | 0 | — |
+| tff-fetch_url | 1 | 0 | — |
+| agent_no_reply | 1 | 0 | 0ms |
+
+| Slowest turns | Request | Time | Output tokens | Tools requested |
+| --- | ---: | ---: | ---: | ---: |
+| T28 | P1 | 55.8s | 19,114 | bash |
+| T67 | P1 | 43.6s | 18,282 | write |
+| T111 | P1 | 36.3s | 17,952 | write |
+| T99 | P1 | 26.7s | 10,263 | write |
+| T24 | P1 | 26.4s | 9,406 | bash |
+
+Elapsed time is divided by what ended each interval. Model and tool times add up individual durations and can overlap. Child runs are counted separately. Reasoning is part of output. A dash means unknown.
+
+Reviewed by DeepSeek V4.1 Flash 1214 · xhigh in 1m 41s, using 1,050,362 input and 33,097 output tokens. These are not included above.
