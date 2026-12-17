@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#04070f" />
+    <title>LYRA // Orbital Guard — Collision Avoidance Control Room</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%234de3ff' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2341ffb0'/%3E%3Cellipse cx='32' cy='32' rx='30' ry='12' fill='none' stroke='%239d7bff' stroke-width='2' transform='rotate(-28 32 32)'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="42" height="42">
+              <defs>
+                <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#4de3ff" />
+                  <stop offset="1" stop-color="#41ffb0" />
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="20" fill="none" stroke="url(#lg1)" stroke-width="2.5" opacity=".9" />
+              <circle cx="32" cy="32" r="12" fill="none" stroke="#9d7bff" stroke-width="1.5" stroke-dasharray="3 4" opacity=".8" />
+              <circle cx="32" cy="32" r="5" fill="#41ffb0" />
+              <ellipse cx="32" cy="32" rx="29" ry="10" fill="none" stroke="#4de3ff" stroke-width="1.3" transform="rotate(-28 32 32)" opacity=".7" />
+              <circle cx="56" cy="18" r="2.6" fill="#ffb547" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-line"><span class="brand-name">LYRA</span><span class="brand-tag">ORBITAL GUARD</span></div>
+            <div class="brand-sub">COLLISION AVOIDANCE CONTROL ROOM <span class="sep">/</span> LEO WATCH</div>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-label">CATALOG</div>
+            <div class="kpi-value" id="kpi-catalog">—</div>
+            <div class="kpi-note" id="kpi-catalog-note">SGP4 tracked objects</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">LYRA FLEET</div>
+            <div class="kpi-value accent-green" id="kpi-fleet">40</div>
+            <div class="kpi-note">operator spacecraft</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">CONJUNCTIONS · 7D</div>
+            <div class="kpi-value" id="kpi-events">—</div>
+            <div class="kpi-note" id="kpi-events-note">≤ 1 km catalog volume</div>
+          </div>
+          <div class="kpi kpi-alert">
+            <div class="kpi-label">FLEET ACTION · Pc ≥ 1e-4</div>
+            <div class="kpi-value accent-red" id="kpi-action">—</div>
+            <div class="kpi-note" id="kpi-action-note">maneuver required</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">BURNS VERIFIED</div>
+            <div class="kpi-value accent-cyan" id="kpi-verified">—</div>
+            <div class="kpi-note" id="kpi-verified-note">no new conjunctions</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="clock-block">
+            <div class="clock-label">SIMULATION TIME · UTC</div>
+            <div class="clock-value" id="sim-clock">--:--:--</div>
+            <div class="clock-sub" id="sim-date">—</div>
+          </div>
+          <div class="status-stack">
+            <div class="conn-pill" id="conn-pill"><span class="dot"></span><span id="conn-text">CONNECTING</span></div>
+            <div class="mode-pill" id="mode-pill">LIVE FEED</div>
+          </div>
+          <button class="btn ghost small" id="btn-methodology" type="button">METHODOLOGY</button>
+        </div>
+      </header>
+
+      <div class="job-banner hidden" id="job-banner">
+        <div class="job-spinner"></div>
+        <div class="job-copy">
+          <div class="job-title" id="job-title">LIVE SCREENING</div>
+          <div class="job-sub" id="job-sub">propagating catalog…</div>
+        </div>
+        <div class="job-bar"><div class="job-bar-fill" id="job-bar-fill"></div></div>
+        <div class="job-pct" id="job-pct">0%</div>
+      </div>
+
+      <main class="workspace">
+        <aside class="panel queue-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">CONJUNCTION QUEUE</div>
+              <h2 class="panel-title">Close Approaches</h2>
+            </div>
+            <div class="queue-total" id="queue-total">—</div>
+          </div>
+          <div class="queue-tabs" id="queue-tabs">
+            <button class="qtab active" data-tab="action">ACTION <span id="tab-count-action">—</span></button>
+            <button class="qtab" data-tab="fleet">FLEET <span id="tab-count-fleet">—</span></button>
+            <button class="qtab" data-tab="all">ALL <span id="tab-count-all">—</span></button>
+            <button class="qtab" data-tab="closest">CLOSEST</button>
+          </div>
+          <div class="queue-tools">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="queue-search" type="search" placeholder="Search object, NORAD, name…" autocomplete="off" spellcheck="false" />
+            </div>
+            <select id="queue-sort" title="Sort queue">
+              <option value="tca_asc">TCA ↑</option>
+              <option value="pc_desc">Pc ↓</option>
+              <option value="miss_asc">Miss ↑</option>
+              <option value="tca_desc">TCA ↓</option>
+            </select>
+          </div>
+          <div class="queue-legend">
+            <span><i class="risk-dot critical"></i> Pc ≥ 1e-3</span>
+            <span><i class="risk-dot high"></i> ≥ 1e-4</span>
+            <span><i class="risk-dot watch"></i> watch</span>
+          </div>
+          <div class="event-list" id="event-list">
+            <div class="empty-state">Loading conjunction queue…</div>
+          </div>
+          <div class="queue-foot">
+            <button class="btn ghost small hidden" id="btn-load-more" type="button">LOAD MORE EVENTS</button>
+            <span id="queue-range" class="mono-dim"></span>
+          </div>
+        </aside>
+
+        <section class="viewport-panel panel">
+          <canvas id="globe-canvas"></canvas>
+          <div class="globe-vignette"></div>
+          <div class="globe-scanline"></div>
+
+          <div class="globe-top-left">
+            <div class="eyebrow">ORBITAL PICTURE</div>
+            <div class="globe-title">EARTH <span class="slash">/</span> <span id="globe-mode-label">GLOBAL CATALOG</span></div>
+            <div class="globe-sub" id="globe-sub">28,040 tracked objects · SGP4 live propagation</div>
+            <div class="layer-toggles">
+              <label class="toggle-chip"><input type="checkbox" id="layer-payloads" checked /><span class="swatch payload"></span>PAYLOAD</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-debris" checked /><span class="swatch debris"></span>DEBRIS</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-fleet" checked /><span class="swatch fleet"></span>LYRA FLEET</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-orbits" checked /><span class="swatch orbit"></span>EVENT ORBITS</label>
+            </div>
+          </div>
+
+          <div class="globe-top-right">
+            <div class="globe-stat" id="globe-stat-time">
+              <span class="gs-label">FRAME TIME</span>
+              <span class="gs-value" id="frame-time">T+00:00:00</span>
+            </div>
+            <div class="globe-actions">
+              <button class="icon-btn" id="btn-reset-view" type="button" title="Reset orbital camera">⟲ RESET VIEW</button>
+              <button class="icon-btn" id="btn-focus-event" type="button" title="Focus selected encounter">◎ FOCUS TCA</button>
+            </div>
+          </div>
+
+          <div class="globe-object-card hidden" id="object-card">
+            <div class="obj-card-head">
+              <div>
+                <div class="eyebrow" id="obj-card-kind">OBJECT</div>
+                <div class="obj-card-name" id="obj-card-name">—</div>
+              </div>
+              <button class="close-x" id="obj-card-close" type="button">×</button>
+            </div>
+            <div class="obj-card-grid" id="obj-card-grid"></div>
+          </div>
+
+          <div class="globe-hint">
+            <span><kbd>DRAG</kbd> ORBIT</span>
+            <span><kbd>SCROLL</kbd> ZOOM</span>
+            <span><kbd>CLICK</kbd> INSPECT OBJECT</span>
+          </div>
+
+          <div class="globe-legend">
+            <div class="legend-title">CATALOG COMPOSITION</div>
+            <div class="legend-row"><span class="swatch payload"></span><span>Payload</span><b id="legend-payload">—</b></div>
+            <div class="legend-row"><span class="swatch debris"></span><span>Debris</span><b id="legend-debris">—</b></div>
+            <div class="legend-row"><span class="swatch fleet"></span><span>LYRA fleet</span><b id="legend-fleet">—</b></div>
+            <div class="legend-divider"></div>
+            <div class="legend-row"><span class="swatch data"></span><span>Real GP</span><b id="legend-real">—</b></div>
+            <div class="legend-row"><span class="swatch data2"></span><span>SATCAT-derived</span><b id="legend-derived">—</b></div>
+          </div>
+        </section>
+
+        <aside class="panel detail-panel">
+          <div class="detail-scroll" id="detail-scroll">
+            <div class="detail-empty" id="detail-empty">
+              <div class="radar-placeholder">
+                <div class="radar-ring"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div>
+                <div class="radar-sweep"></div>
+              </div>
+              <div class="eyebrow">ENCOUNTER ANALYSIS</div>
+              <div class="detail-empty-title">Select a conjunction</div>
+              <div class="detail-empty-sub">Pick an event from the queue to inspect encounter geometry and plan an avoidance burn.</div>
+            </div>
+
+            <div id="detail-content" class="hidden">
+              <div class="detail-head">
+                <div class="detail-head-top">
+                  <div class="eyebrow" id="detail-eyebrow">ENCOUNTER</div>
+                  <div class="risk-badge" id="detail-risk">—</div>
+                </div>
+                <div class="detail-title" id="detail-title">—</div>
+                <div class="detail-sub" id="detail-sub">—</div>
+                <div class="detail-tags" id="detail-tags"></div>
+              </div>
+
+              <div class="encounter-card">
+                <div class="card-topline">
+                  <span>ENCOUNTER GEOMETRY · B-PLANE</span>
+                  <span class="mono-dim" id="encounter-frame-note">relative track ±90 s</span>
+                </div>
+                <div class="encounter-canvas-wrap">
+                  <canvas id="encounter-canvas"></canvas>
+                  <div class="encounter-overlay">
+                    <div class="enc-legend-item"><i class="enc-line track"></i>relative track</div>
+                    <div class="enc-legend-item"><i class="enc-line miss"></i>miss vector</div>
+                    <div class="enc-legend-item"><i class="enc-line cov"></i>1σ covariance</div>
+                    <div class="enc-legend-item"><i class="enc-dot hbr"></i>hard body</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metric-grid">
+                <div class="metric">
+                  <div class="metric-label">TCA · UTC</div>
+                  <div class="metric-value mono" id="m-tca">—</div>
+                  <div class="metric-sub" id="m-tca-sub">—</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">MISS DISTANCE</div>
+                  <div class="metric-value mono" id="m-miss">—</div>
+                  <div class="metric-sub" id="m-miss-sub">—</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">COLLISION PROBABILITY</div>
+                  <div class="metric-value mono" id="m-pc">—</div>
+                  <div class="metric-sub" id="m-pc-sub">—</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">RELATIVE VELOCITY</div>
+                  <div class="metric-value mono" id="m-vrel">—</div>
+                  <div class="metric-sub" id="m-vrel-sub">—</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">B-PLANE 1σ</div>
+                  <div class="metric-value mono small" id="m-sigma">—</div>
+                  <div class="metric-sub" id="m-sigma-sub">—</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">HARD BODY</div>
+                  <div class="metric-value mono small" id="m-hbr">—</div>
+                  <div class="metric-sub" id="m-hbr-sub">—</div>
+                </div>
+              </div>
+
+              <div class="object-pair">
+                <div class="obj-tile" id="obj-tile-1">
+                  <div class="obj-tile-label" id="obj1-label">OBJECT 1</div>
+                  <div class="obj-tile-name" id="obj1-name">—</div>
+                  <div class="obj-tile-meta" id="obj1-meta">—</div>
+                </div>
+                <div class="pair-vs">×</div>
+                <div class="obj-tile" id="obj-tile-2">
+                  <div class="obj-tile-label" id="obj2-label">OBJECT 2</div>
+                  <div class="obj-tile-name" id="obj2-name">—</div>
+                  <div class="obj-tile-meta" id="obj2-meta">—</div>
+                </div>
+              </div>
+
+              <div class="burn-section" id="burn-section">
+                <div class="section-head">
+                  <div>
+                    <div class="eyebrow">AVOIDANCE BURN PLANNER</div>
+                    <h3 class="section-title" id="burn-title">Maneuver Design</h3>
+                  </div>
+                  <div class="burn-status-pill" id="burn-status-pill">—</div>
+                </div>
+
+                <div id="burn-no-action" class="info-box hidden">
+                  <div class="info-title">No maneuver required</div>
+                  <div class="info-sub" id="burn-no-action-text">—</div>
+                </div>
+
+                <div id="burn-planner-body">
+                  <div class="burn-plan-card" id="burn-plan-card">
+                    <div class="burn-plan-top">
+                      <div>
+                        <div class="eyebrow">VERIFIED PLAN</div>
+                        <div class="burn-plan-main" id="plan-main">—</div>
+                      </div>
+                      <div class="verified-seal" id="plan-seal">VERIFIED</div>
+                    </div>
+                    <div class="burn-plan-grid">
+                      <div><span>Δv</span><b class="mono" id="plan-dv">—</b></div>
+                      <div><span>BURN EPOCH</span><b class="mono" id="plan-burn-time">—</b></div>
+                      <div><span>AFTER MISS</span><b class="mono" id="plan-after-miss">—</b></div>
+                      <div><span>AFTER Pc</span><b class="mono" id="plan-after-pc">—</b></div>
+                    </div>
+                    <div class="verify-proof" id="verify-proof">
+                      <div class="proof-row"><span class="proof-check">✓</span><span id="proof-text">Fleet re-screen complete</span></div>
+                      <div class="proof-meta" id="proof-meta">—</div>
+                    </div>
+                  </div>
+
+                  <div class="planner-divider"><span>WHAT-IF SANDBOX</span></div>
+
+                  <div class="control-row">
+                    <div class="control-label">BURN DIRECTION</div>
+                    <div class="segmented" id="direction-control">
+                      <button type="button" data-dir="prograde" class="active">PROGRADE +V</button>
+                      <button type="button" data-dir="retrograde">RETROGRADE −V</button>
+                    </div>
+                  </div>
+                  <div class="control-row">
+                    <div class="control-label-row"><span>Δv MAGNITUDE</span><span class="mono accent-cyan" id="dv-readout">0.17 m/s</span></div>
+                    <input type="range" id="dv-slider" min="0.00" max="5.00" step="0.01" value="0.17" />
+                    <div class="range-scale"><span>0.00</span><span>1.00</span><span>2.50</span><span>5.00 m/s</span></div>
+                  </div>
+                  <div class="control-row">
+                    <div class="control-label-row"><span>BURN LEAD TIME</span><span class="mono accent-cyan" id="lead-readout">40 min before TCA</span></div>
+                    <input type="range" id="lead-slider" min="10" max="120" step="5" value="40" />
+                    <div class="range-scale"><span>10 min</span><span>40</span><span>80</span><span>120 min</span></div>
+                  </div>
+                  <div class="planner-actions">
+                    <button class="btn primary" id="btn-preview-burn" type="button">PREVIEW BURN</button>
+                    <button class="btn ghost" id="btn-load-plan" type="button">LOAD VERIFIED PLAN</button>
+                  </div>
+
+                  <div class="preview-card" id="preview-card">
+                    <div class="preview-head">
+                      <span class="eyebrow">QUICK LOOK · SINGLE-PAIR PROPAGATION</span>
+                      <span class="preview-badge" id="preview-badge">IDLE</span>
+                    </div>
+                    <div class="preview-grid">
+                      <div><span>AFTER MISS</span><b class="mono" id="preview-miss">—</b></div>
+                      <div><span>AFTER Pc</span><b class="mono" id="preview-pc">—</b></div>
+                      <div><span>TCA SHIFT</span><b class="mono" id="preview-shift">—</b></div>
+                      <div><span>STATUS</span><b class="mono" id="preview-status">—</b></div>
+                    </div>
+                    <div class="preview-note" id="preview-note">Adjust the burn and preview the effect on this conjunction.</div>
+                  </div>
+
+                  <div class="planner-footer">
+                    <button class="btn ghost small" id="btn-verify-fleet" type="button">↻ RE-RUN FLEET RE-SCREEN</button>
+                    <span class="mono-dim" id="planner-footnote">Full verification uses the fleet re-screen engine.</span>
+                  </div>
+                </div>
+              </div>
+
+              <details class="tle-details">
+                <summary>ELEMENT SETS &amp; ENCOUNTER VECTORS</summary>
+                <div class="tle-grid" id="tle-grid"></div>
+              </details>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="timeline-panel panel">
+        <div class="timeline-head">
+          <div class="timeline-title-wrap">
+            <div class="eyebrow">7-DAY SCREENING WINDOW</div>
+            <div class="timeline-title"><span id="timeline-date-left">—</span> <span class="slash">→</span> <span id="timeline-date-right">—</span></div>
+          </div>
+          <div class="timeline-controls">
+            <button class="btn icon-only" id="btn-play" type="button" title="Play timeline">▶</button>
+            <button class="btn ghost small" id="btn-live" type="button">● LIVE</button>
+            <div class="speed-select">
+              <label for="speed-select">RATE</label>
+              <select id="speed-select">
+                <option value="1">1×</option>
+                <option value="30">30×</option>
+                <option value="120" selected>120×</option>
+                <option value="600">600×</option>
+                <option value="3600">3600×</option>
+              </select>
+            </div>
+            <div class="timeline-readout">
+              <span class="mono" id="timeline-offset">T+00:00:00</span>
+              <span class="mono-dim" id="timeline-utc">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-canvas-wrap">
+          <canvas id="timeline-canvas"></canvas>
+        </div>
+        <div class="timeline-legend">
+          <span><i class="tl-swatch catalog"></i>Catalog conjunctions</span>
+          <span><i class="tl-swatch fleet"></i>Fleet events</span>
+          <span><i class="tl-swatch burn"></i>Planned burn</span>
+          <span><i class="tl-swatch selected"></i>Selected event</span>
+          <span class="tl-tip">DRAG THE PLAYHEAD TO SCRUB · CLICK EVENT MARKERS TO SELECT</span>
+        </div>
+      </footer>
+
+      <div class="modal-backdrop hidden" id="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">SYSTEM DOSSIER</div>
+              <h2 id="modal-title">Methodology &amp; Data Provenance</h2>
+            </div>
+            <button class="close-x" id="modal-close" type="button">×</button>
+          </div>
+          <div class="modal-body" id="modal-body"></div>
+          <div class="modal-foot">
+            <button class="btn ghost" id="btn-run-screen" type="button">RUN FULL 7-DAY LIVE SCREEN</button>
+            <button class="btn primary" id="modal-done" type="button">CLOSE</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast-container" class="toast-container"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

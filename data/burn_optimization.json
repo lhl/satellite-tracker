@@ -1,0 +1,208 @@
+{
+  "generated_at": "2026-12-17T06:05:47Z",
+  "elapsed_s": 59.209,
+  "problematic": [
+    28000,
+    28006,
+    28007,
+    28011,
+    28013,
+    28020,
+    28022,
+    28030,
+    28034
+  ],
+  "summary": {
+    "LYRA-01": {
+      "fleet_index": 28000,
+      "event_id": "CA-e175ec9b8a",
+      "best_vid": 28100004,
+      "best_dv_m_s": -0.1690583708346934,
+      "best_direction": "retrograde",
+      "best_after_pc": 1.3540480802762688e-52,
+      "best_after_miss_km": 1.3559462167914353,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 2,
+      "candidates_tested": 24
+    },
+    "LYRA-07": {
+      "fleet_index": 28006,
+      "event_id": "CA-1018dd6db5",
+      "best_vid": 28106002,
+      "best_dv_m_s": 0.17884,
+      "best_direction": "prograde",
+      "best_after_pc": 1.212717881842221e-31,
+      "best_after_miss_km": 1.2432086762455923,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 5,
+      "candidates_tested": 24
+    },
+    "LYRA-08": {
+      "fleet_index": 28007,
+      "event_id": "CA-d042653765",
+      "best_vid": 28107018,
+      "best_dv_m_s": 2.4,
+      "best_direction": "prograde",
+      "best_after_pc": 0.0,
+      "best_after_miss_km": 15.645716467613385,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 2,
+      "candidates_tested": 24
+    },
+    "LYRA-12": {
+      "fleet_index": 28011,
+      "event_id": "CA-61c01ca658",
+      "best_vid": 28111014,
+      "best_dv_m_s": 0.85515,
+      "best_direction": "prograde",
+      "best_after_pc": 0.0,
+      "best_after_miss_km": 5.444301353851006,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 3,
+      "candidates_tested": 24
+    },
+    "LYRA-14": {
+      "fleet_index": 28013,
+      "event_id": "CA-734d168a3e",
+      "best_vid": 28113002,
+      "best_dv_m_s": -0.17884,
+      "best_direction": "retrograde",
+      "best_after_pc": 6.352703857050175e-22,
+      "best_after_miss_km": 1.1774495149979123,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 9,
+      "candidates_tested": 24
+    },
+    "LYRA-21": {
+      "fleet_index": 28020,
+      "event_id": "CA-ec0a28970f",
+      "best_vid": 28120000,
+      "best_dv_m_s": 0.17884,
+      "best_direction": "prograde",
+      "best_after_pc": 1.2188580391068072e-16,
+      "best_after_miss_km": 1.024570820532554,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 15,
+      "candidates_tested": 24
+    },
+    "LYRA-23": {
+      "fleet_index": 28022,
+      "event_id": "CA-531a45eeba",
+      "best_vid": 28122001,
+      "best_dv_m_s": 0.20913,
+      "best_direction": "prograde",
+      "best_after_pc": 2.0699217426804577e-19,
+      "best_after_miss_km": 1.1095058259062145,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 17,
+      "candidates_tested": 24
+    },
+    "LYRA-31": {
+      "fleet_index": 28030,
+      "event_id": "CA-1fe82fea4e",
+      "best_vid": 28130003,
+      "best_dv_m_s": -0.22670354744032253,
+      "best_direction": "retrograde",
+      "best_after_pc": 2.601000085478462e-17,
+      "best_after_miss_km": 1.158848730356051,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 18,
+      "candidates_tested": 24
+    },
+    "LYRA-35": {
+      "fleet_index": 28034,
+      "event_id": "CA-36f7e6cd4c",
+      "best_vid": 28134001,
+      "best_dv_m_s": -0.20913,
+      "best_direction": "retrograde",
+      "best_after_pc": 1.8707196680095038e-15,
+      "best_after_miss_km": 1.1554919655928977,
+      "new_conjunctions": 0,
+      "new_high_risk": 0,
+      "zero_new_candidates": 20,
+      "candidates_tested": 24
+    }
+  },
+  "selections": {
+    "28000": {
+      "fleet_index": 28000,
+      "event_id": "CA-e175ec9b8a",
+      "dv": -0.00016905837083469342,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28006": {
+      "fleet_index": 28006,
+      "event_id": "CA-1018dd6db5",
+      "dv": 0.00017884,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28007": {
+      "fleet_index": 28007,
+      "event_id": "CA-d042653765",
+      "dv": 0.0024,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28011": {
+      "fleet_index": 28011,
+      "event_id": "CA-61c01ca658",
+      "dv": 0.0008551499999999999,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28013": {
+      "fleet_index": 28013,
+      "event_id": "CA-734d168a3e",
+      "dv": -0.00017884,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28020": {
+      "fleet_index": 28020,
+      "event_id": "CA-ec0a28970f",
+      "dv": 0.00017884,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28022": {
+      "fleet_index": 28022,
+      "event_id": "CA-531a45eeba",
+      "dv": 0.00020913,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28030": {
+      "fleet_index": 28030,
+      "event_id": "CA-1fe82fea4e",
+      "dv": -0.00022670354744032254,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    },
+    "28034": {
+      "fleet_index": 28034,
+      "event_id": "CA-36f7e6cd4c",
+      "dv": -0.00020913,
+      "zero_new": true,
+      "new_conjunctions": [],
+      "new_high_risk": []
+    }
+  }
+}
