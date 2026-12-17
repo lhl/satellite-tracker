@@ -2,7 +2,7 @@
 
 A collision-avoidance control room for low Earth orbit: FastAPI backend, SGP4 all-pairs screening over the full public catalog, collision probability, fleet avoidance-burn planning with full re-screen verification, WebSocket streaming, and a Three.js control-room frontend.
 
-This repository is the result of a single-prompt build test of **DeepSeek V4.1 Flash 1214** running at **xhigh** thinking (2026-12-17). The original prompt was:
+This repository is the result of a single-prompt build test of **DeepSeek V4.1 Flash 1214** running at **xhigh** thinking (2026-12-17). The original prompt (from this [Design Flaw video](https://www.youtube.com/watch?v=jhVdUdsE8nM)) was:
 
 > Build a collision-avoidance control room for low Earth orbit, as a web app. Backend in Python with FastAPI: ingest the full public catalog (about 28,000 tracked objects), propagate every object with SGP4, screen every pair for close approaches over the next 7 days, and for each event compute the time of closest approach, the miss distance and the probability of collision. For any event involving our fleet (LYRA, 40 satellites) above 1 in 10,000, plan an avoidance burn, then re-screen to prove the burn creates no new conjunction. Stream everything live over WebSockets. Frontend: a hyper-modern 3D control room in the browser: the whole catalog on a 3D Earth, the encounter geometry of the selected event, the burn planner, a timeline to scrub the 7 days. Write tests. Make it the best tool a satellite operator has ever used. Work until it's done; don't ask me questions.
 
